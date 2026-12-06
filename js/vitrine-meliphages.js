@@ -521,6 +521,7 @@ function creerVitrineMeliphages(THREE, outils, options) {
     champ: 50,
     compact: true,
     basTexte: 0.27,
+    surFond: true,        // tous les textes sur le fond sombre, même les courts (pour bien les lire devant les arbres)
   };
 
   let horloge = 0, minuterieNotes = 0;

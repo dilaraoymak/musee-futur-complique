@@ -148,7 +148,7 @@
   <script src="js/table-rennes.js?v=63bfe4c7"></script>
   <script src="js/salle-glaciers.js?v=15166ff1"></script>
   <script src="js/eucalyptus.js?v=2db02812"></script>
-  <script src="js/vitrine-meliphages.js?v=9e8e885d"></script>
+  <script src="js/vitrine-meliphages.js?v=31a3c24e"></script>
   <script src="js/galerie-disparus.js?v=229f9a43"></script>
   <script src="js/tuvalu-3d.js?v=eb124cf2"></script>
   <script src="js/salle-tuvalu.js?v=ef00a38d"></script>
@@ -4950,6 +4950,9 @@
     // rennes), un long texte est écrit le plus grand possible, sans descendre plus bas que cette limite
     // (juste au-dessus du sommet de la montagne) : la taille est cherchée au pixel près, pour chaque écran.
     let basTexteExpo = null;
+    // Quand la vitrine le dit (pointDeVue.surFond : les méliphages), tous ses textes sont écrits en clair sur le fond
+    // sombre, même les courts (sinon, seuls les longs textes ont ce fond)
+    let fondTexteExpo = false;
     function ajusterTexteExpo() {
       elSousTitre.style.fontSize = '';
       if (!basTexteExpo || !elSousTitre.classList.contains('long')) return;
@@ -4986,7 +4989,7 @@
           elSousTitre.appendChild(el);
         });
         elSousTitre.classList.toggle('avec-italique', sousTitreVoulu.includes('*'));
-        elSousTitre.classList.toggle('long', sousTitreVoulu.length > 140);
+        elSousTitre.classList.toggle('long', fondTexteExpo || sousTitreVoulu.length > 140);
         elSousTitre.classList.toggle('visible', !!sousTitreVoulu);
         ajusterTexteExpo();
       };
@@ -5085,6 +5088,7 @@
       const changerChamp = (fov) => { cameraCine.fov = fov; cameraCine.updateProjectionMatrix(); };
       elAnneeExpo.classList.toggle('compact', !!vitrine.pointDeVue.compact);
       basTexteExpo = vitrine.pointDeVue.basTexte || null;
+      fondTexteExpo = !!vitrine.pointDeVue.surFond;
       let quatVue, posDepart, quatDepart;
 
       lancerCinematique([
