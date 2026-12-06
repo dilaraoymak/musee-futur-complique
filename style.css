@@ -407,8 +407,18 @@ button:hover { background: #e3c590; color: #1b1612; transform: scale(1.03); }
 .reglages input[type="range"] { width: 100%; accent-color: #e3c590; }
 .reglages input[type="checkbox"] { width: 20px; height: 20px; accent-color: #e3c590; }
 .reglages output { color: #e3c590; font-weight: bold; }
+/* La définition de l'image : trois boutons côte à côte, celui qui est choisi est doré */
+.reglage-choix { display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
+.reglage-choix .choix { display: flex; gap: 8px; }
+.reglage-choix .choix button { flex: 1; font-size: 16px; padding: 8px 6px; border-radius: 8px; }
+.reglage-choix .choix button:hover { transform: none; }
+.reglage-choix .choix button.choisi { background: #e3c590; color: #1b1612; }
+.reglage-choix small { font-size: 14px; color: rgba(245, 239, 227, 0.75); line-height: 1.4; }
 
 .ecran p { font-size: 18px; max-width: 520px; line-height: 1.5; }
+/* Le petit texte sous les boutons du menu principal (la définition de l'image) */
+.ecran p.astuce-menu { margin-top: -18px; max-width: 360px; font-size: 14px; line-height: 1.45;
+  color: rgba(245, 239, 227, 0.75); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
 
 /* ===== Aller à une salle : les endroits sur deux colonnes ===== */
 #menu-endroits { gap: 26px; }

@@ -56,6 +56,8 @@
       <button id="btn-parametres">Paramètres</button>
       <button id="btn-quitter">Quitter</button>
     </div>
+    <p class="astuce-menu">L'image est en haute définition. Si le jeu est lent ou saccadé, tu peux la baisser dans
+      les Paramètres.</p>
   </div>
 
   <!-- ===== Menu pause ===== -->
@@ -99,9 +101,15 @@
       <label class="case">
         <input id="reglage-aide" type="checkbox"> Afficher l'aide des touches
       </label>
-      <label class="case">
-        <input id="reglage-hd" type="checkbox"> Image haute définition (plus nette sur un écran Retina, mais plus lente)
-      </label>
+      <div class="reglage-choix">
+        <span>Définition de l'image : <output id="val-definition"></output></span>
+        <div id="reglage-definition" class="choix">
+          <button type="button" data-valeur="haute">Haute</button>
+          <button type="button" data-valeur="moyenne">Moyenne</button>
+          <button type="button" data-valeur="basse">Basse</button>
+        </div>
+        <small id="note-definition"></small>
+      </div>
     </div>
     <div class="boutons">
       <button id="btn-parametres-retour">Retour</button>
@@ -950,10 +958,23 @@
     };
 
     // Réglages modifiables dans le menu Paramètres (sauvegardés dans le navigateur)
-    // hd : l'image en haute définition sur les écrans très fins (Retina) ; sinon, en définition normale : deux fois
-    // moins de calcul pour la carte graphique (c'était la première cause des ralentissements)
-    const parametres = { sensibilite: 1, fov: 75, vitesse: 1, aide: true, hd: false };
+    // definition : la définition de l'image, 'haute' (au départ), 'moyenne' ou 'basse' (voir DEFINITIONS)
+    const parametres = { sensibilite: 1, fov: 75, vitesse: 1, aide: true, definition: 'haute' };
     try { Object.assign(parametres, JSON.parse(localStorage.getItem('parametres-musee') || '{}')); } catch (e) {}
+    delete parametres.hd;                      // (l'ancien réglage, une simple case à cocher, éteinte au départ)
+    // Les définitions de l'image : la part de la finesse de l'écran qu'on dessine vraiment. En haute, toute la
+    // finesse des écrans très fins (Retina, jusqu'à 2 points par pixel) : les textes des pancartes sont nets. En
+    // moyenne, les trois quarts ; en basse, la moitié (mais pas moins de 0,6 point par pixel). Moins de points, c'est
+    // beaucoup moins de calcul pour la carte graphique : c'est elle qui ralentit le jeu sur les ordinateurs lents.
+    const DEFINITIONS = {
+      haute:   { part: 1,    nom: 'haute',   note: 'La plus nette. Conseillée si le jeu reste fluide.' },
+      moyenne: { part: 0.75, nom: 'moyenne', note: 'Un peu moins nette, mais plus rapide.' },
+      basse:   { part: 0.5,  nom: 'basse',   note: 'La plus rapide, mais l\'image est floue : pour les ordinateurs lents.' },
+    };
+    if (!DEFINITIONS[parametres.definition]) parametres.definition = 'haute';
+    function ratioDePixels() {
+      return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2) * DEFINITIONS[parametres.definition].part);
+    }
     function sauverParametres() {
       try { localStorage.setItem('parametres-musee', JSON.stringify(parametres)); } catch (e) {}
     }
@@ -962,7 +983,7 @@
     //  MISE EN PLACE DE LA 3D
     // =====================================================================
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(parametres.hd ? Math.min(window.devicePixelRatio, 2) : 1);   // (voir parametres.hd)
+    renderer.setPixelRatio(ratioDePixels());          // (la définition de l'image : voir DEFINITIONS)
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.localClippingEnabled = true;     // (les arbres de la vitrine des méliphages s'arrêtent aux vitres)
@@ -5377,9 +5398,17 @@
     const caseAide = document.getElementById('reglage-aide');
     caseAide.checked = parametres.aide;
     caseAide.addEventListener('change', () => { parametres.aide = caseAide.checked; appliquerParametres(); });
-    const caseHD = document.getElementById('reglage-hd');
-    caseHD.checked = parametres.hd;
-    caseHD.addEventListener('change', () => { parametres.hd = caseHD.checked; appliquerParametres(); });
+    // La définition de l'image : trois boutons, celui qui est choisi est doré
+    const boutonsDefinition = document.querySelectorAll('#reglage-definition button');
+    function montrerDefinition() {
+      for (const b of boutonsDefinition) b.classList.toggle('choisi', b.dataset.valeur === parametres.definition);
+      document.getElementById('val-definition').textContent = DEFINITIONS[parametres.definition].nom;
+      document.getElementById('note-definition').textContent = DEFINITIONS[parametres.definition].note;
+    }
+    for (const b of boutonsDefinition) {
+      b.addEventListener('click', () => { parametres.definition = b.dataset.valeur; montrerDefinition(); appliquerParametres(); });
+    }
+    montrerDefinition();
 
     function appliquerParametres() {
       for (const cam of [camera, cameraCine]) {
@@ -5387,7 +5416,7 @@
         cam.updateProjectionMatrix();
       }
       document.body.classList.toggle('aide-visible', parametres.aide);
-      const ratio = parametres.hd ? Math.min(window.devicePixelRatio, 2) : 1;
+      const ratio = ratioDePixels();
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       sauverParametres();
     }
