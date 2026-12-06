@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Le voyage du passé simple au futur compliqué</title>
-  <link rel="stylesheet" href="style.css?v=5fbad4df">
+  <link rel="stylesheet" href="style.css?v=f218a1bf">
 </head>
 <body class="aide-visible chargement-du-jeu">
 
@@ -87,8 +87,8 @@
 
   <!-- ===== Paramètres ===== -->
   <div id="menu-parametres" class="ecran">
-    <!-- En haut à gauche : Échap ramène en arrière, comme le bouton « Retour » (au menu ou à la pause) -->
-    <div class="notice-echap"><kbd>Échap</kbd> pour revenir</div>
+    <!-- En haut à gauche : la touche E ramène en arrière, comme le bouton « Retour » (au menu ou à la pause) -->
+    <div class="notice-retour">Appuie sur <kbd>E</kbd> pour revenir en arrière</div>
     <h2>Paramètres</h2>
     <div class="reglages">
       <label>Sensibilité de la souris : <output id="val-sensibilite"></output>
@@ -4564,7 +4564,7 @@
         if (!ev.repeat && ev.code === 'KeyE' && etSiEnCours && etSiEnCours.surLaPremierePage()) fermerEtSi();
         return;
       }
-      if (etat === 'parametres' && !ev.repeat && ev.code === 'Escape') {   // les Paramètres : Échap, comme « Retour »
+      if (etat === 'parametres' && !ev.repeat && ev.code === 'KeyE') {     // les Paramètres : E, comme « Retour »
         afficher(retourParametres);
         return;
       }
