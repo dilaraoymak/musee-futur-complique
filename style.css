@@ -416,6 +416,12 @@ button:hover { background: #e3c590; color: #1b1612; transform: scale(1.03); }
 .reglage-choix small { font-size: 14px; color: rgba(245, 239, 227, 0.75); line-height: 1.4; }
 
 .ecran p { font-size: 18px; max-width: 520px; line-height: 1.5; }
+/* En haut à gauche des Paramètres : « Échap pour revenir », la touche dessinée comme une touche de clavier */
+.notice-echap { position: absolute; top: 20px; left: 24px; display: flex; align-items: center; gap: 8px;
+  font-size: 16px; color: rgba(245, 239, 227, 0.85); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
+.notice-echap kbd { display: inline-flex; align-items: center; justify-content: center; height: 1.9em;
+  padding: 0 0.6em; border-radius: 7px; background: #f5efe3; color: #1b1612; box-shadow: 0 3px 0 #a8987a;
+  font-family: inherit; font-weight: 700; text-shadow: none; }
 /* Le petit texte sous les boutons du menu principal (la définition de l'image) */
 .ecran p.astuce-menu { margin-top: -18px; max-width: 360px; font-size: 14px; line-height: 1.45;
   color: rgba(245, 239, 227, 0.75); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
