@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Le voyage du passé simple au futur compliqué</title>
-  <link rel="stylesheet" href="style.css?v=94ffeb3f">
+  <link rel="stylesheet" href="style.css?v=79e22af1">
 </head>
 <body class="aide-visible chargement-du-jeu">
 
@@ -77,10 +77,16 @@
 
   <!-- ===== Paramètres ===== -->
   <div id="menu-parametres" class="ecran">
-    <!-- En haut à gauche : la touche E ramène en arrière, comme le bouton « Retour » (au menu ou à la pause) -->
+    <!-- En haut à gauche : la touche E ramène en arrière, comme la flèche (au menu ou à la pause) -->
     <div class="notice-retour">Appuie sur <kbd>E</kbd> pour revenir en arrière</div>
     <h2>Paramètres</h2>
     <div class="reglages">
+      <!-- En haut à gauche de la fenêtre : la flèche pour revenir en arrière (à la place du bouton « Retour ») -->
+      <button id="btn-parametres-retour" class="fleche-retour" type="button" title="Revenir en arrière (E)"
+              aria-label="Revenir en arrière">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor"
+          stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <label>Sensibilité de la souris : <output id="val-sensibilite"></output>
         <input id="reglage-sensibilite" type="range" min="0.2" max="3" step="0.1">
       </label>
@@ -102,9 +108,6 @@
         </div>
         <small id="note-definition"></small>
       </div>
-    </div>
-    <div class="boutons">
-      <button id="btn-parametres-retour">Retour</button>
     </div>
   </div>
 

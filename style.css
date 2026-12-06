@@ -407,6 +407,11 @@ button:hover { background: #e3c590; color: #1b1612; transform: scale(1.03); }
 .reglages input[type="range"] { width: 100%; accent-color: #e3c590; }
 .reglages input[type="checkbox"] { width: 20px; height: 20px; accent-color: #e3c590; }
 .reglages output { color: #e3c590; font-weight: bold; }
+/* La flèche pour revenir en arrière, en haut à gauche de la fenêtre (un rond doré, qui se remplit au survol) */
+.reglages .fleche-retour { align-self: flex-start; display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin: -6px 0 -4px -6px; padding: 0; border-radius: 50%; }
+.reglages .fleche-retour svg { width: 24px; height: 24px; }
+.reglages .fleche-retour:hover { transform: scale(1.08); }
 /* La définition de l'image : trois boutons côte à côte, celui qui est choisi est doré */
 .reglage-choix { display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
 .reglage-choix .choix { display: flex; gap: 8px; }
