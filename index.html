@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Le voyage du passé simple au futur compliqué</title>
-  <link rel="stylesheet" href="style.css?v=f218a1bf">
+  <link rel="stylesheet" href="style.css?v=94ffeb3f">
 </head>
 <body class="aide-visible chargement-du-jeu">
 
@@ -52,7 +52,6 @@
     <h1>Le voyage<span>du passé simple au futur compliqué</span></h1>
     <div class="boutons">
       <button id="btn-jouer">Jouer</button>
-      <button id="btn-endroits">Aller à une salle</button>
       <button id="btn-parametres">Paramètres</button>
       <button id="btn-quitter">Quitter</button>
     </div>
@@ -65,25 +64,16 @@
     <h2>Pause</h2>
     <div class="boutons">
       <button id="btn-reprendre">Reprendre</button>
-      <button id="btn-pause-endroits">Aller à une salle</button>
       <button id="btn-pause-parametres">Paramètres</button>
       <button id="btn-retour-menu">Menu principal</button>
     </div>
   </div>
 
-  <!-- ===== Aller à une salle (les boutons des endroits sont faits par le jeu : voir ENDROITS) ===== -->
   <!-- La dernière salle (2100) : l'écran « Et si ? », le grand livre des sources, la fin du jeu (js/futur-simple.js) -->
   <div id="ecran-etsi" class="ecran"></div>
   <div id="ecran-livre" class="ecran"></div>
   <div id="ecran-fin" class="ecran"></div>
   <div id="voile-blanc"></div>
-  <div id="menu-endroits" class="ecran">
-    <h2>Aller à une salle</h2>
-    <div id="liste-endroits" class="boutons endroits"></div>
-    <div class="boutons">
-      <button id="btn-endroits-retour">Retour</button>
-    </div>
-  </div>
 
   <!-- ===== Paramètres ===== -->
   <div id="menu-parametres" class="ecran">
@@ -190,9 +180,6 @@
     // =====================================================================
     const MUSEE = {
       nomFacade: 'MUSÉE',
-      // Le menu « Aller à une salle » (dans le menu principal et dans le menu pause) : on arrive directement
-      // dans la salle choisie, sans tout parcourir (pratique pour tester). false : le menu disparaît.
-      menuAllerAUneSalle: true,
       // Le bâtiment vu de dehors (la forêt et la ville se placent autour : à changer avec prudence)
       largeur: 31.6,          // en mètres (élargi de 3 m pour la salle des glaciers, à droite de la salle 2010 – 2020)
       longueur: 210.1,        // (agrandi à chaque nouvelle salle ; la dernière : 2100, octogonale)
@@ -5309,7 +5296,7 @@
     // =====================================================================
     //  MENUS
     // =====================================================================
-    let etat = 'menu';                 // 'menu', 'jeu', 'cinematique', 'pause', 'parametres', 'quitter', 'endroits'
+    let etat = 'menu';                 // 'menu', 'jeu', 'cinematique', 'pause', 'parametres', 'quitter'...
     let retourParametres = 'menu';     // où revenir en quittant les paramètres
     let etatAvantPause = 'jeu';
     const ecrans = {
@@ -5317,7 +5304,6 @@
       pause: document.getElementById('menu-pause'),
       parametres: document.getElementById('menu-parametres'),
       quitter: document.getElementById('ecran-quitter'),
-      endroits: document.getElementById('menu-endroits'),
       etsi: document.getElementById('ecran-etsi'),       // la dernière salle : « Et si ? », le grand livre, la fin
       livre: document.getElementById('ecran-livre'),
       fin: document.getElementById('ecran-fin'),
@@ -5949,62 +5935,6 @@
     }
 
     // =====================================================================
-    //  ALLER DIRECTEMENT À UN ENDROIT : le menu « Aller à une salle » (pour tester sans tout parcourir)
-    // =====================================================================
-    // Chaque endroit : son nom (sur le bouton), où on arrive (x, z), dans quelle direction on regarde
-    // (lacet : 0 = vers le fond du musée), le nom qui s'affiche en arrivant, et si l'alerte de la salle
-    // 1990 – 2000 a déjà eu lieu (comme si on était passé par là). Le musée se visite en 2100, après le
-    // voyage dans la machine ; « debut » : une partie normale, dans la forêt.
-    const justeApres = (porte) => ({ x: porte.x, z: porte.z - 2.6, lacet: 0 });   // (là où on arrive en passant la porte)
-    const sortieMachine = pointDerriereMachine.clone().setY(0).addScaledVector(directionSortie, 1.4);
-    const ENDROITS = [
-      { nom: 'Le début : la forêt (1800)', debut: true },
-      { nom: 'Devant le musée (2100)', x: sortieMachine.x, z: sortieMachine.z,
-        lacet: Math.atan2(-directionSortie.x, -directionSortie.z), titre: ['Bienvenue en', '2100'] },
-      { nom: "L'entrée du musée", ...justeApres(porteMusee), titre: INFOS_ZONES.hall.titre },
-      ...[porteSalle1, porteSalle2, porteSalle3, porteSalle4, porteSalle5, porteSalle6, porteSalle7, porteSalle8, porteSalle9, porteSalle10].map((porte, k) => ({
-        nom: `Salle ${k + 1} · ${[S1, S2, S3, S4, S5, S6, S7, S8, S9, S10][k].periode}`, ...justeApres(porte),
-        titre: INFOS_ZONES['salle' + (k + 1)].titre, alerteFaite: k >= 3 })),
-    ];
-    // La salle des glaciers (2020 – 2030), dans l'ordre des périodes : juste après la salle 5 (2010 – 2020)
-    ENDROITS.splice(ENDROITS.findIndex((e) => e.nom.startsWith('Salle 6')), 0,
-      { nom: `La salle des glaciers · ${SG.periode}`, x: xDebutGlaciers + SG.longueurCouloir + SG.epaisseur + 0.8, z: zGlaciers,
-        lacet: -Math.PI / 2, titre: ['Salle des glaciers', SG.periode], alerteFaite: true });
-    // La salle de Tuvalu (2050 – 2060), juste après la salle 9 : on arrive dans le sable, face à la baie vitrée
-    ENDROITS.splice(ENDROITS.findIndex((e) => e.nom.startsWith('Salle 10')), 0,
-      { nom: `La salle de Tuvalu · ${ST.periode}`, x: xTuvalu + ST.decalageSalle, z: zTuvalu - ST.longueurCouloir - ST.epaisseur - 1.0,
-        lacet: 0, titre: ['Salle de Tuvalu', ST.periode], alerteFaite: true });
-    function allerA(endroit) {
-      lancerPartie();                    // tout comme au début d'une partie (sons, vitrines, portes, alerte...)
-      if (endroit.debut) return;
-      changerEpoque('futur');
-      sortiDeLaMachine = true;           // (on arrive en 2100 directement : la ville s'entend dehors)
-      foretFinie = true;
-      sonForet.allerVers(0, 0.4);
-      alerte.faite = !!endroit.alerteFaite;
-      joueur.position.set(endroit.x, hauteurSol(endroit.x, endroit.z), endroit.z);
-      lacet = endroit.lacet; tangage = 0;
-      joueur.rotation.y = lacet;
-      camera.rotation.x = 0;
-      if (endroit.titre) montrerTitreSalle(endroit.titre);
-    }
-    let retourEndroits = 'menu';         // le menu d'où on vient (pour « Retour »)
-    for (const endroit of ENDROITS) {
-      const bouton = document.createElement('button');
-      bouton.textContent = endroit.nom;
-      bouton.onclick = () => allerA(endroit);
-      document.getElementById('liste-endroits').appendChild(bouton);
-    }
-    const ouvrirEndroits = (depuis) => { retourEndroits = depuis; afficher('endroits'); };
-    document.getElementById('btn-endroits').onclick = () => ouvrirEndroits('menu');
-    document.getElementById('btn-pause-endroits').onclick = () => ouvrirEndroits('pause');
-    document.getElementById('btn-endroits-retour').onclick = () => afficher(retourEndroits);
-    if (!MUSEE.menuAllerAUneSalle) {
-      document.getElementById('btn-endroits').remove();
-      document.getElementById('btn-pause-endroits').remove();
-    }
-
-    // =====================================================================
     //  BOUCLE DU JEU
     // =====================================================================
     window.addEventListener('resize', () => {
@@ -6049,7 +5979,7 @@
           : porteDevant() ? invitePorte(porteDevant()) : '');
       } else if (etat === 'cinematique') {
         majCinematique(dt);
-      } else if (etat === 'menu' || (etat === 'endroits' && retourEndroits === 'menu')) {
+      } else if (etat === 'menu') {
         cameraDuMenu(horloge.elapsedTime);
       }
 

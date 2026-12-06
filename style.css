@@ -427,11 +427,6 @@ button:hover { background: #e3c590; color: #1b1612; transform: scale(1.03); }
 .ecran p.astuce-menu { margin-top: -18px; max-width: 360px; font-size: 14px; line-height: 1.45;
   color: rgba(245, 239, 227, 0.75); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
 
-/* ===== Aller à une salle : les endroits sur deux colonnes ===== */
-#menu-endroits { gap: 26px; }
-.boutons.endroits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(680px, 100%); }
-.boutons.endroits button { font-size: 17px; padding: 11px 14px; }
-
 /* ===== L'alerte de la salle 1990 – 2000 ===== */
 /* En haut de l'écran, pendant la cinématique : un bandeau rouge sombre, bordé de rouge vif, qui bat
    doucement comme une alarme. « Attention : » est en gras. */
