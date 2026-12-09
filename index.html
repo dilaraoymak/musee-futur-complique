@@ -5955,10 +5955,15 @@
     // =====================================================================
     // Le script de GoatCounter (en haut de la page) compte chaque visite tout seul. En plus, la première fois qu'on
     // clique sur « Jouer » dans un navigateur, le jeu envoie « /joueurs » : chaque navigateur n'est compté qu'une fois
-    // comme joueur (il s'en souvient : localStorage, memoire). Le menu affiche le total de « /joueurs » ; GoatCounter
-    // ne le recalcule que toutes les quatre heures au plus. Pour que ce total puisse être lu, le réglage « Allow adding
-    // visitor counts on your website » doit être coché dans les réglages du site, sur goatcounter.com.
-    const COMPTEUR = { chemin: '/joueurs', titre: 'Nouveau joueur', memoire: 'musee-joueur-compte' };
+    // comme joueur (il s'en souvient : localStorage, memoire). Le menu affiche le total de « /joueurs ». Pour que ce
+    // total puisse être lu, le réglage « Allow adding visitor counts on your website » doit être coché dans les réglages
+    // du site, sur goatcounter.com.
+    // GoatCounter garde chacune de ses réponses jusqu'à quatre heures (même « personne n'a encore joué »). Pour avoir un
+    // nombre frais, on lui demande le total « depuis » une date d'avant le compteur (debut), qui change toutes les
+    // 10 minutes : une parmi 300 jours, la même ne revient qu'après deux jours, quand sa réponse gardée est périmée.
+    // Toutes ces dates sont avant le premier joueur : le total est le même.
+    const COMPTEUR = { chemin: '/joueurs', titre: 'Nouveau joueur', memoire: 'musee-joueur-compte',
+                       debut: Date.UTC(2026, 11, 1) };       // le 1er décembre 2026 (le compteur commence le 9)
     const siteCompteur = (() => {          // (l'adresse du site GoatCounter, lue sur le script en haut de la page)
       try { return new URL(document.querySelector('script[data-goatcounter]').dataset.goatcounter).origin; }
       catch (e) { return null; }
@@ -5980,7 +5985,9 @@
     async function afficherCompteur() {
       if (!siteCompteur) return;
       try {
-        const reponse = await fetch(siteCompteur + '/counter/' + encodeURIComponent(COMPTEUR.chemin) + '.json');
+        const tranche = Math.floor(Date.now() / 600000) % 300;            // (le numéro des 10 minutes, parmi 300)
+        const depuis = new Date(COMPTEUR.debut - tranche * 86400000).toISOString().slice(0, 10);
+        const reponse = await fetch(siteCompteur + '/counter/' + encodeURIComponent(COMPTEUR.chemin) + '.json?start=' + depuis);
         if (!reponse.ok) return;
         const n = parseInt(String((await reponse.json()).count).replace(/\D/g, ''), 10);
         if (!n) return;
