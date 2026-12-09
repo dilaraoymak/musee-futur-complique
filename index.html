@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Le voyage du passé simple au futur compliqué</title>
-  <link rel="stylesheet" href="style.css?v=79e22af1">
+  <link rel="stylesheet" href="style.css?v=40321368">
 </head>
 <body class="aide-visible chargement-du-jeu">
 
@@ -50,6 +50,8 @@
   <!-- ===== Menu principal ===== -->
   <div id="menu-principal" class="ecran visible">
     <h1>Le voyage<span>du passé simple au futur compliqué</span></h1>
+    <!-- Le nombre de personnes qui ont déjà joué (rempli par le jeu : voir COMPTEUR ; caché tant qu'il n'est pas là) -->
+    <p id="compteur-joueurs"></p>
     <div class="boutons">
       <button id="btn-jouer">Jouer</button>
       <button id="btn-parametres">Paramètres</button>
@@ -120,6 +122,12 @@
     </div>
   </div>
 
+  <!-- Le compteur de visites et de joueurs : GoatCounter (des statistiques anonymes, sans cookies). Il compte chaque
+       visite tout seul ; le reste (les joueurs, le nombre dans le menu) est fait par le jeu : voir COMPTEUR. Il ne compte
+       rien en local (localhost), ni dans un navigateur où on l'a coupé (adresse du jeu suivie de #toggle-goatcounter). -->
+  <script data-goatcounter="https://musee-futur-complique.goatcounter.com/count" async
+          src="https://gc.zgo.at/count.js"></script>
+
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -152,7 +160,7 @@
   <script src="js/galerie-disparus.js?v=229f9a43"></script>
   <script src="js/tuvalu-3d.js?v=eb124cf2"></script>
   <script src="js/salle-tuvalu.js?v=ef00a38d"></script>
-  <script src="js/futur-simple.js?v=92d22581"></script>
+  <script src="js/futur-simple.js?v=7107cbe2"></script>
   <script src="js/decor.js?v=679f9f18"></script>
   <script src="js/sons.js?v=87006bf2"></script>
   <script>avancerChargement(0.53)</script>
@@ -5324,6 +5332,7 @@
     }
 
     function lancerPartie() {
+      compterNouveauJoueur();          // (la première fois seulement, dans ce navigateur : voir COMPTEUR)
       annulerCinematique();
       foretFinie = false;
       sonForet.debloquer();            // pendant le clic sur « Jouer » : le navigateur accepte les sons
@@ -5940,6 +5949,48 @@
       sonGlace.arreter();
       sonEau.arreter();
     }
+
+    // =====================================================================
+    //  LE COMPTEUR DE JOUEURS (GoatCounter : des statistiques anonymes, sans cookies)
+    // =====================================================================
+    // Le script de GoatCounter (en haut de la page) compte chaque visite tout seul. En plus, la première fois qu'on
+    // clique sur « Jouer » dans un navigateur, le jeu envoie « /joueurs » : chaque navigateur n'est compté qu'une fois
+    // comme joueur (il s'en souvient : localStorage, memoire). Le menu affiche le total de « /joueurs » ; GoatCounter
+    // ne le recalcule que toutes les quatre heures au plus. Pour que ce total puisse être lu, le réglage « Allow adding
+    // visitor counts on your website » doit être coché dans les réglages du site, sur goatcounter.com.
+    const COMPTEUR = { chemin: '/joueurs', titre: 'Nouveau joueur', memoire: 'musee-joueur-compte' };
+    const siteCompteur = (() => {          // (l'adresse du site GoatCounter, lue sur le script en haut de la page)
+      try { return new URL(document.querySelector('script[data-goatcounter]').dataset.goatcounter).origin; }
+      catch (e) { return null; }
+    })();
+    function compterNouveauJoueur() {
+      try { if (localStorage.getItem(COMPTEUR.memoire)) return; } catch (e) { return; }
+      let essais = 0;
+      const attente = setInterval(() => {  // (le script de GoatCounter arrive peut-être encore : on l'attend 10 s)
+        if (++essais > 100) { clearInterval(attente); return; }
+        const gc = window.goatcounter;
+        if (!gc || !gc.count || !gc.filter) return;
+        clearInterval(attente);
+        if (gc.filter()) return;           // (en local, ou compteur coupé dans ce navigateur : on ne compte pas)
+        gc.count({ path: COMPTEUR.chemin, title: COMPTEUR.titre });
+        try { localStorage.setItem(COMPTEUR.memoire, '1'); } catch (e) {}
+      }, 100);
+    }
+    // Le nombre, sous le titre du menu (rien si personne n'a encore joué, ou si le compteur ne répond pas)
+    async function afficherCompteur() {
+      if (!siteCompteur) return;
+      try {
+        const reponse = await fetch(siteCompteur + '/counter/' + encodeURIComponent(COMPTEUR.chemin) + '.json');
+        if (!reponse.ok) return;
+        const n = parseInt(String((await reponse.json()).count).replace(/\D/g, ''), 10);
+        if (!n) return;
+        const el = document.getElementById('compteur-joueurs');
+        el.textContent = n === 1 ? '1 personne a déjà visité le musée'
+          : `Déjà ${n.toLocaleString('fr-CH')} personnes ont visité le musée`;
+        el.classList.add('visible');
+      } catch (e) {}
+    }
+    afficherCompteur();
 
     // =====================================================================
     //  BOUCLE DU JEU

@@ -626,6 +626,7 @@ const SOURCES_DU_JEU = [
   ] },
   { titre: 'Le moteur du jeu', entrees: [
     'three.js (threejs.org), licence MIT : pour dessiner le musée en 3D dans le navigateur.',
+    'Le compteur de visiteurs du menu : GoatCounter (goatcounter.com), des statistiques anonymes, sans cookies.',
   ] },
 ];
 

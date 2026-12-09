@@ -428,6 +428,12 @@ button:hover { background: #e3c590; color: #1b1612; transform: scale(1.03); }
 .notice-retour kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; height: 1.9em;
   padding: 0 0.6em; border-radius: 7px; background: #f5efe3; color: #1b1612; box-shadow: 0 3px 0 #a8987a;
   font-family: inherit; font-weight: 700; text-shadow: none; }
+/* Sous le titre du menu principal : le nombre de personnes qui ont déjà joué (caché tant qu'il n'est pas arrivé) */
+#compteur-joueurs { display: none; margin-top: -16px; font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(15px, 1.6vw, 19px); font-style: italic; color: #f5efe3;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.6); }
+#compteur-joueurs.visible { display: block; animation: compteur-arrive 0.8s ease-out; }
+@keyframes compteur-arrive { from { opacity: 0; } to { opacity: 1; } }
 /* Le petit texte sous les boutons du menu principal (la définition de l'image) */
 .ecran p.astuce-menu { margin-top: -18px; max-width: 360px; font-size: 14px; line-height: 1.45;
   color: rgba(245, 239, 227, 0.75); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
